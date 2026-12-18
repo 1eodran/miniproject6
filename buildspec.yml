@@ -11,8 +11,6 @@ phases:
       nodejs: 22
   pre_build:
     commands:
-      - echo "JWT_SECRET 글자 수 = ${#JWT_SECRET}"
-      - echo "JWT_SECRET 디코딩 바이트 = $(echo -n "$JWT_SECRET" | base64 -d 2>/dev/null | wc -c)"
       - cd $CODEBUILD_SRC_DIR/frontend && npm ci
   build:
     commands:
