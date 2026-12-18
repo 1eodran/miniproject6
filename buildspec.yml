@@ -13,16 +13,16 @@ phases:
     commands:
       - echo "JWT_SECRET 글자 수 = ${#JWT_SECRET}"
       - echo "JWT_SECRET 디코딩 바이트 = $(echo -n "$JWT_SECRET" | base64 -d 2>/dev/null | wc -c)"
-      - cd $CODEBUILD_SRC_DIR_FrontendSrc/my-app && npm ci
+      - cd $CODEBUILD_SRC_DIR/frontend && npm ci
   build:
     commands:
-      - cd $CODEBUILD_SRC_DIR && chmod +x gradlew && ./gradlew test bootJar
-      - cd $CODEBUILD_SRC_DIR_FrontendSrc/my-app && npm run build
+      - cd $CODEBUILD_SRC_DIR/backend && chmod +x gradlew && ./gradlew test bootJar
+      - cd $CODEBUILD_SRC_DIR/frontend && npm run build
   post_build:
     commands:
       - mkdir -p $CODEBUILD_SRC_DIR/deploy/backend $CODEBUILD_SRC_DIR/deploy/frontend
-      - cp $CODEBUILD_SRC_DIR/build/libs/*.jar $CODEBUILD_SRC_DIR/deploy/backend/app.jar
-      - cp -r $CODEBUILD_SRC_DIR_FrontendSrc/my-app/dist/* $CODEBUILD_SRC_DIR/deploy/frontend/
+      - cp $CODEBUILD_SRC_DIR/backend/build/libs/*.jar $CODEBUILD_SRC_DIR/deploy/backend/app.jar
+      - cp -r $CODEBUILD_SRC_DIR/frontend/dist/* $CODEBUILD_SRC_DIR/deploy/frontend/
 
 artifacts:
   base-directory: deploy
