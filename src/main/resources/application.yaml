@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: re_view
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL}  # jdbc:postgresql://<supabase-host>:5432/postgres
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 3  # 공용 Supabase 세션 모드는 전체 15개 연결까지: 4명이 동시에 띄워도 12개
+  jpa:
+    hibernate:
+      ddl-auto: validate  # 스키마는 Flyway(db/migration)가 관리
+    properties:
+      hibernate:
+        # 시각은 Java에서 Instant(응답은 UTC Z), DB의 TIMESTAMP 컬럼에는 기존 행과 같은 KST 벽시계로 저장
+        type.preferred_instant_jdbc_type: TIMESTAMP
+        jdbc.time_zone: Asia/Seoul
