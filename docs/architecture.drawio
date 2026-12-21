@@ -1,0 +1,180 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="arch6" name="6차 아키텍처">
+    <mxGraphModel dx="1400" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="cicd" value="CI/CD (AWS CodePipeline) · main에 병합되면 자동 실행" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F5EEFA;strokeColor=#9673A6;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1360" height="280" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="github" value="&lt;b&gt;GitHub&lt;/b&gt;&lt;br&gt;1eodran/miniproject6&lt;br&gt;backend/ · frontend/&lt;br&gt;&lt;font color=&quot;#666666&quot;&gt;PR 병합은 1eodran만&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#B3B3B3;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="50" y="70" width="220" height="170" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="source" value="&lt;b&gt;Source&lt;/b&gt;&lt;br&gt;CodeConnections&lt;br&gt;GitHub 연결 (Source 1개)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#B3B3B3;verticalAlign=bottom;spacingBottom=14;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="320" y="70" width="220" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="source_icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;html=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.codepipeline;" vertex="1" parent="1">
+          <mxGeometry x="406" y="86" width="48" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="build" value="&lt;b&gt;Build&lt;/b&gt;&lt;br&gt;CodeBuild · buildspec.yml&lt;br&gt;backend: ./gradlew test bootJar&lt;br&gt;frontend: npm ci · npm run build" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#B3B3B3;verticalAlign=bottom;spacingBottom=12;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="590" y="70" width="220" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="build_icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;html=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.codebuild;" vertex="1" parent="1">
+          <mxGeometry x="676" y="86" width="48" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="approval" value="&lt;b&gt;Approval&lt;/b&gt; (4일차)&lt;br&gt;수동 승인&lt;br&gt;SNS 이메일로 요청" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#B3B3B3;verticalAlign=bottom;spacingBottom=14;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="860" y="70" width="220" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="approval_icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;html=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;" vertex="1" parent="1">
+          <mxGeometry x="946" y="86" width="48" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="deploy" value="&lt;b&gt;Deploy&lt;/b&gt;&lt;br&gt;CodeDeploy · appspec.yml&lt;br&gt;In-place · 자동 롤백" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#B3B3B3;verticalAlign=bottom;spacingBottom=14;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="70" width="220" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="deploy_icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;html=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.codedeploy;" vertex="1" parent="1">
+          <mxGeometry x="1216" y="86" width="48" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="s3" value="S3 아티팩트 버킷: 단계 사이 결과물 전달 (소스 zip → 빌드 결과물 deploy/)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#F2F7EC;strokeColor=#7AA116;align=left;spacingLeft=44;fontSize=11;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="50" y="252" width="760" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3_icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;html=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="58" y="256" width="28" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="ops" value="서비스 운영 (서울 리전)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#F7F7F7;strokeColor=#999999;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="340" width="1360" height="450" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="vpc" value="VPC (기본 VPC · 다중 AZ)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc;strokeColor=#8C4FFF;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#8C4FFF;dashed=0;" vertex="1" parent="1">
+          <mxGeometry x="230" y="380" width="880" height="390" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="user" value="사용자&lt;br&gt;(브라우저)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.user;" vertex="1" parent="1">
+          <mxGeometry x="80" y="536" width="48" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="alb" value="&lt;b&gt;ALB&lt;/b&gt;&lt;br&gt;Target Group&lt;br&gt;헬스체크" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elastic_load_balancing;" vertex="1" parent="1">
+          <mxGeometry x="275" y="530" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="asg" value="Auto Scaling Group (min 2 · max 4, 평균 CPU 50%)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=0;container=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.groupCenter;grIcon=mxgraph.aws4.group_auto_scaling_group;grStroke=1;strokeColor=#ED7100;fillColor=none;verticalAlign=top;align=center;fontColor=#ED7100;dashed=1;spacingTop=25;" vertex="1" parent="1">
+          <mxGeometry x="420" y="420" width="420" height="320" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ec2a" value="&lt;b&gt;EC2 #1&lt;/b&gt;&lt;br&gt;nginx :80&lt;br&gt;/ → React 정적 파일&lt;br&gt;/api → Spring Boot :8080&lt;br&gt;CodeDeploy Agent&lt;br&gt;&lt;font color=&quot;#888888&quot;&gt;(도전) CW Agent&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#B3B3B3;verticalAlign=bottom;spacingBottom=12;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="440" y="480" width="180" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="ec2a_icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;html=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="1">
+          <mxGeometry x="506" y="494" width="48" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ec2b" value="&lt;b&gt;EC2 #2&lt;/b&gt;&lt;br&gt;nginx :80&lt;br&gt;/ → React 정적 파일&lt;br&gt;/api → Spring Boot :8080&lt;br&gt;CodeDeploy Agent&lt;br&gt;&lt;font color=&quot;#888888&quot;&gt;(도전) CW Agent&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#B3B3B3;verticalAlign=bottom;spacingBottom=12;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="480" width="180" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="ec2b_icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;html=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="1">
+          <mxGeometry x="706" y="494" width="48" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rds" value="&lt;b&gt;RDS PostgreSQL&lt;/b&gt;&lt;br&gt;5432: EC2 보안그룹만 허용" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#C925D1;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds;" vertex="1" parent="1">
+          <mxGeometry x="950" y="630" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="cw" value="&lt;b&gt;(도전) CloudWatch&lt;/b&gt;&lt;br&gt;Logs · Metrics&lt;br&gt;Dashboard · Alarm" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#E7157B;dashed=1;verticalAlign=bottom;spacingBottom=12;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="420" width="200" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="cw_icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;html=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;" vertex="1" parent="1">
+          <mxGeometry x="1226" y="430" width="48" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="sns" value="&lt;b&gt;Amazon SNS&lt;/b&gt;&lt;br&gt;승인 요청 · 알람 이메일&lt;br&gt;조원 구독" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#B3B3B3;verticalAlign=bottom;spacingBottom=12;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="600" width="200" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="sns_icon" value="" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;html=1;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;" vertex="1" parent="1">
+          <mxGeometry x="1226" y="610" width="48" height="48" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ssm" value="&lt;b&gt;Parameter Store&lt;/b&gt;&lt;br&gt;/team14/env (SecureString)&lt;br&gt;RDS URL 등 환경변수" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#FFFFFF;strokeColor=#B3B3B3;verticalAlign=bottom;spacingBottom=12;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="610" width="180" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="s3img" value="&lt;b&gt;S3&lt;/b&gt;&lt;br&gt;team14-images&lt;br&gt;AI 표지 이미지" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#7AA116;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+          <mxGeometry x="95" y="715" width="50" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_ssm_ec2a" value="환경변수 조회" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#7AA116;dashed=1;fontSize=10;fontColor=#7AA116;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ssm" target="ec2a">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_ec2a_s3img" value="이미지 업로드" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#7AA116;fontSize=10;fontColor=#7AA116;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ec2a" target="s3img">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_gh_src" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#545B64;" edge="1" parent="1" source="github" target="source">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_src_build" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#545B64;" edge="1" parent="1" source="source" target="build">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_build_appr" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#545B64;" edge="1" parent="1" source="build" target="approval">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_appr_deploy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#545B64;" edge="1" parent="1" source="approval" target="deploy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_deploy_asg" value="배포" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#545B64;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="deploy" target="asg">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1240" y="322"/>
+              <mxPoint x="630" y="322"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_appr_sns" value="승인 요청 메일" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#E7157B;dashed=1;jumpStyle=arc;jumpSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;fontSize=11;fontColor=#E7157B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="approval" target="sns">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="310"/>
+              <mxPoint x="1368" y="310"/>
+              <mxPoint x="1368" y="665"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_user_alb" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#545B64;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="user" target="alb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_alb_ec2a" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#545B64;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.348;entryDx=0;entryDy=0;" edge="1" parent="1" source="alb" target="ec2a">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_alb_ec2b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#545B64;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="alb" target="ec2b">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="560"/>
+              <mxPoint x="380" y="725"/>
+              <mxPoint x="730" y="725"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ec2a_rds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#545B64;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="ec2a" target="rds">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="462"/>
+              <mxPoint x="900" y="462"/>
+              <mxPoint x="900" y="645"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ec2b_rds" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#545B64;exitX=1;exitY=0.848;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="ec2b" target="rds">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_asg_cw" value="로그 · 지표" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#E7157B;dashed=1;exitX=1;exitY=0.0625;exitDx=0;exitDy=0;entryX=0;entryY=0.154;entryDx=0;entryDy=0;fontSize=11;fontColor=#E7157B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="asg" target="cw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_cw_sns" value="알람" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;strokeColor=#E7157B;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontSize=11;fontColor=#E7157B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cw" target="sns">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
