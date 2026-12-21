@@ -1,0 +1,19 @@
+#!/bin/bash
+cat > /etc/nginx/conf.d/app.conf << 'EOF'
+server {
+    listen 80;
+
+    location / {
+        root /home/ec2-user/app/frontend;
+        try_files $uri /index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://localhost:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+EOF
+
+nginx -t && systemctl restart nginx
