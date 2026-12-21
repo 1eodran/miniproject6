@@ -44,7 +44,7 @@ function LoginForm({ onLogin, onNavigate }) {
   const left = <Box sx={{ my: 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, textAlign: 'center' }}>
     <Logo size={160} />
     <Typography color="text.secondary" sx={{ wordBreak: 'keep-all' }}>
-      다시 오셨군요.<br />서재 문을 열고 읽던 책을 이어 보세요.
+      다시 오셨군요.<br />서재 문을 열고 읽던 책을 이어 보세요.<br/ >배포 테스트 V2
     </Typography>
   </Box>
 
