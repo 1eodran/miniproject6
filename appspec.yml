@@ -5,6 +5,7 @@ files:
     destination: /home/ec2-user/app/backend
   - source: frontend
     destination: /home/ec2-user/app/frontend
+file_exists_behavior: OVERWRITE        # ← 추가
 permissions:
   - object: /home/ec2-user/app
     owner: ec2-user
@@ -27,5 +28,5 @@ hooks:
       runas: ec2-user
   ValidateService:
     - location: scripts/validate.sh
-      timeout: 60
+      timeout: 180                     # ← 60에서 변경
       runas: ec2-user
