@@ -28,7 +28,7 @@ public class BookCalendarService {
     private final BookCalendarRepository bookCalendarRepository;
     private final UserBookRepository userBookRepository;
     private final UserBookService userBookService;
-    private final SupabaseCoverStorage imageStorage;
+    private final S3CoverStorage imageStorage;
 
     // 7.1 기록 작성
     @Transactional

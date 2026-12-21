@@ -1,18 +1,8 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
-import { createGenerateCoverHandler } from './server/generateCover.js'
+import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
-  plugins: [
-    react(),
-    {
-      name: 'local-ai-cover',
-      configureServer(server) {
-        const apiKey = loadEnv(mode, server.config.envDir, 'OPEN_API_KEY').OPEN_API_KEY?.trim()
-
-        server.middlewares.use('/api/generate-cover', createGenerateCoverHandler(apiKey))
-      },
-    },
-  ],
-}))
+// AI 표지 생성은 백엔드(POST /api/v1/covers/generate)로 옮겨서 Vite 서버 플러그인은 없음
+export default defineConfig({
+  plugins: [react()],
+})

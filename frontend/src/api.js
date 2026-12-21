@@ -226,43 +226,16 @@ export async function restoreLogin() {
 }
 
 // ── AI 표지 ──
-// Vite 개발 서버(server/generateCover.js)가 처리하므로 백엔드 주소가 아닌 현재 주소로 요청
+// 백엔드(POST /covers/generate)가 OpenAI를 호출하고 b64_json만 돌려줌 (API 키는 서버에만 있음, 로그인 필요)
 export async function generateCover({ title, author, content, quality }) {
-  const response = await fetch('/api/generate-cover', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      title: title.slice(0, 300),
-      author: typeof author === 'string' ? author.trim().slice(0, 200) : '',
-      content: content.slice(0, 3000),
-      quality,
-    }),
+  const image = await request('/covers/generate', 'POST', {
+    title: title.slice(0, 300),
+    author: typeof author === 'string' ? author.trim().slice(0, 200) : '',
+    content: content.slice(0, 3000),
+    quality,
   })
-  const image = await response.json().catch(() => null)
-  if (!response.ok || !image?.b64_json) {
-    throw new ApiError(response.status, image?.error ?? '표지 생성 응답을 읽을 수 없습니다.')
+  if (!image?.b64_json) {
+    throw new ApiError(502, '표지 생성 응답을 읽을 수 없습니다.')
   }
   return image.b64_json
-}
-
-// 백엔드 에러 코드 -> 화면에 보여 줄 문구 (명세 1.4)
-// 서버 문구가 한글이 아닐 때 쓰는 대신 문구 (AI_* 는 Vite 표지 생성 서버의 에러)
-const ERROR_MESSAGES = {
-  INVALID_INPUT: '입력값을 확인해 주세요.',
-  AI_SAFETY_REJECTED: 'AI 안전 필터에 걸렸습니다. 내용을 바꿔 다시 시도해 주세요.',
-  UNAUTHORIZED: '로그인이 필요합니다.',
-  INVALID_CREDENTIALS: '이메일 또는 비밀번호가 맞지 않습니다.',
-  FORBIDDEN: '권한이 없습니다.',
-  MEMBER_NOT_FOUND: '회원을 찾을 수 없습니다.',
-  BOOK_NOT_FOUND: '도서를 찾을 수 없습니다.',
-  USER_BOOK_NOT_FOUND: '내 서재에서 책을 찾을 수 없습니다.',
-  CALENDAR_NOT_FOUND: '독서 기록을 찾을 수 없습니다.',
-  DUPLICATE_EMAIL: '이미 가입된 이메일입니다.',
-  DUPLICATE_USER_BOOK: '이미 내 서재에 있는 책입니다.',
-  AI_IMAGE_IN_PROGRESS: '이미 이미지를 만드는 중입니다.',
-  INVALID_STATUS_TRANSITION: '독서 기록이 있는 책은 읽고 싶은 책으로 바꿀 수 없어요.',
-  AI_RATE_LIMITED: 'AI 사용 한도를 넘었습니다. 잠시 후 다시 시도해 주세요.',
-  INTERNAL_ERROR: '서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
-  AI_GENERATION_FAILED: 'AI 이미지 생성에 실패했습니다. 다시 시도해 주세요.',
-  AI_NOT_CONFIGURED: '서버에 AI 설정이 없습니다.',
 }

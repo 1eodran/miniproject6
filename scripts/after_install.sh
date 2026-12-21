@@ -29,6 +29,8 @@ server {
         proxy_pass http://localhost:8080;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
+        client_max_body_size 20m;   # 표지 저장 시 이미지(Base64, 수 MB) 업로드
+        proxy_read_timeout 180s;    # AI 표지 생성 대기 (기본 60초면 끊김)
     }
 }
 EOF

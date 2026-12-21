@@ -36,7 +36,7 @@ class UserBookServiceTest {
     BookRepository bookRepository = mock(BookRepository.class);
     MemberRepository memberRepository = mock(MemberRepository.class);
     BookCalendarRepository calendarRepository = mock(BookCalendarRepository.class);
-    SupabaseCoverStorage storage = mock(SupabaseCoverStorage.class);
+    S3CoverStorage storage = mock(S3CoverStorage.class);
     UserBookService service = new UserBookService(
             userBookRepository, reviewRepository, bookRepository, memberRepository, calendarRepository, storage);
 
@@ -316,7 +316,7 @@ class UserBookServiceTest {
     @Test
     void 본인_책만_업로드하고_응답에는_저장소_URL을_담는다() {
         UserBook book = stored(ReadingStatus.COMPLETED, today, today);
-        String dataUrl = SupabaseCoverStorageTest.DATA_URL;
+        String dataUrl = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNwzHwIAAJ6AYyVbL89AAAAAElFTkSuQmCC";
         String publicUrl = "https://storage.example.test/public/book-covers/10/test.png";
         UserBookUpdateRequest request = new UserBookUpdateRequest(null, null, null, dataUrl);
 

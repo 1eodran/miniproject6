@@ -26,8 +26,8 @@ class BookCalendarServiceTest {
     UserBookRepository userBookRepository = mock(UserBookRepository.class);
     // 서재 권한 확인은 UserBookService.getOwnedUserBook이 하므로 실제 객체를 씀
     UserBookService userBookService = new UserBookService(userBookRepository, mock(BookReviewRepository.class),
-            mock(BookRepository.class), mock(MemberRepository.class), calendarRepository, mock(SupabaseCoverStorage.class));
-    SupabaseCoverStorage storage = mock(SupabaseCoverStorage.class);
+            mock(BookRepository.class), mock(MemberRepository.class), calendarRepository, mock(S3CoverStorage.class));
+    S3CoverStorage storage = mock(S3CoverStorage.class);
     BookCalendarService service = new BookCalendarService(calendarRepository, userBookRepository, userBookService, storage);
 
     UserBook userBook(Long ownerId, ReadingStatus status) {
