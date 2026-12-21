@@ -1,4 +1,21 @@
 #!/bin/bash
+set -e
+
+# 1) Parameter Store의 .env를 가져와서 백엔드 실행 폴더에 저장
+aws ssm get-parameter --region ap-northeast-2 --name /team14/env \
+  --with-decryption --query "Parameter.Value" --output text \
+| tr -d '\r' > /home/ec2-user/app/backend/.env
+chown ec2-user:ec2-user /home/ec2-user/app/backend/.env
+chmod 600 /home/ec2-user/app/backend/.env
+
+if [ ! -s /home/ec2-user/app/backend/.env ]; then
+  echo "Parameter Store에서 .env를 가져오지 못했습니다 (이름/권한 확인)" >&2
+  exit 1
+fi
+
+# 2) nginx가 /home/ec2-user 아래의 프론트 파일을 읽을 수 있게 (403 방지)
+chmod 711 /home/ec2-user
+
 cat > /etc/nginx/conf.d/app.conf << 'EOF'
 server {
     listen 80;
