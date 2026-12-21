@@ -40,7 +40,7 @@ public class UserBookService {
     // 캘린더는 이 서비스의 getOwnedUserBook을 쓰므로, 여기서는 서비스가 아닌 저장소를 직접 씀 (순환 참조 방지)
     private final BookCalendarRepository bookCalendarRepository;
 
-    private final SupabaseCoverStorage coverStorage;
+    private final S3CoverStorage coverStorage;
 
     // 6.1 책 꽂기 (9.6.2)
     @Transactional
