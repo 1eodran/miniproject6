@@ -1,0 +1,31 @@
+# EKS용 빌드: 이미지를 만들어 ECR에 올림 (EC2 배포는 buildspec.yml)
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      java: corretto17
+      nodejs: 22
+  pre_build:
+    commands:
+      # 검사: 실패하면 여기서 멈추고 이미지를 만들지 않음
+      - cd $CODEBUILD_SRC_DIR/frontend && npm ci && npm run lint
+      - cd $CODEBUILD_SRC_DIR/backend && chmod +x gradlew && ./gradlew test
+      # ECR 주소와 이미지 버전(커밋 번호) 정하기
+      - export ECR_REGISTRY=$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com
+      - export IMAGE_TAG=$CODEBUILD_RESOLVED_SOURCE_VERSION
+      # ECR 로그인
+      - aws ecr get-login-password | docker login --username AWS --password-stdin $ECR_REGISTRY
+  build:
+    commands:
+      # 이미지 만들기
+      - docker build -t $ECR_REGISTRY/team14-backend:$IMAGE_TAG $CODEBUILD_SRC_DIR/backend
+      - docker build -t $ECR_REGISTRY/team14-frontend:$IMAGE_TAG $CODEBUILD_SRC_DIR/frontend
+      # ECR에 올리기
+      - docker push $ECR_REGISTRY/team14-backend:$IMAGE_TAG
+      - docker push $ECR_REGISTRY/team14-frontend:$IMAGE_TAG
+
+# 배포 단계(EKS)에 넘길 파일
+artifacts:
+  files:
+    - k8s/deploy.yaml
