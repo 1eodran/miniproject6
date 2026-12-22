@@ -8,7 +8,16 @@ KT AIVLE School AI 트랙 · 14조 꿈꾸던어른이되었조
 
 ## 서비스 소개
 
-읽은 책을 내 서재에 꽂고 리뷰와 독서 기록을 남기는 서비스입니다. 리뷰를 바탕으로 AI 표지를 만들 수 있습니다. 화면과 기능 설명은 [백엔드 README](backend/README.md)와 [프론트엔드 README](frontend/README.md)에 있습니다.
+읽은 책을 내 서재에 꽂고 리뷰와 독서 기록을 남기는 서비스입니다. 리뷰를 바탕으로 AI 표지를 만들 수 있습니다.
+
+### 화면과 기능 자세히 보기
+
+| 문서 | 볼 수 있는 내용 |
+| --- | --- |
+| **[프론트엔드 README](frontend/README.md)** | [실행 화면](frontend/README.md#실행화면) · [주요 기능](frontend/README.md#주요-기능) · [화면 흐름](frontend/README.md#화면-흐름) |
+| **[백엔드 README](backend/README.md)** | [API 명세](backend/README.md#api-명세) · [설계와 구현](backend/README.md#미션별-설계와-구현) · [5차 트러블슈팅](backend/README.md#트러블슈팅) · [ERD](backend/ERD.md) |
+
+두 문서는 5차 기준입니다. 6차에서 바뀐 배포 구조는 아래 [아키텍처](#아키텍처)에 있습니다.
 
 ## 아키텍처
 
