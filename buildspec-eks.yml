@@ -24,3 +24,8 @@ phases:
       # ECR에 올리기
       - docker push $ECR_REGISTRY/team14-backend:$IMAGE_TAG
       - docker push $ECR_REGISTRY/team14-frontend:$IMAGE_TAG
+
+# 배포 단계(EKS)에 넘길 파일
+artifacts:
+  files:
+    - k8s/deploy.yaml
