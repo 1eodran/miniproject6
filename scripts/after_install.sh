@@ -32,6 +32,11 @@ server {
         client_max_body_size 20m;   # 표지 저장 시 이미지(Base64, 수 MB) 업로드
         proxy_read_timeout 180s;    # AI 표지 생성 대기 (기본 60초면 끊김)
     }
+
+    location /actuator/health {
+        proxy_pass http://localhost:8080;
+        access_log off;   # ALB가 몇 초마다 호출해서 로그가 쌓이지 않게
+    }
 }
 EOF
 
