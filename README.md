@@ -4,26 +4,30 @@ KT AIVLE School AI 트랙 · 14조 꿈꾸던어른이되었조
 
 5차에서 만든 독서 기록 서비스 **RE: VIEW**를 AWS에 자동으로 배포하고 운영하는 프로젝트입니다. `main` 브랜치에 코드가 병합되면 테스트와 빌드가 자동으로 실행되고, 담당자가 승인하면 배포됩니다.
 
-[아키텍처](#아키텍처) · [배포 흐름](#배포-흐름) · [역할과 한 일](#역할과-한-일) · [테스트 결과](#테스트-결과) · [EKS 배포](#eks-배포-도전-과제) · [비용 절감](#비용-절감-추가-미션) · [트러블슈팅](#트러블슈팅) · [로컬 실행](#로컬-실행)
+[아키텍처](#아키텍처) · [배포 흐름](#배포-흐름) · [팀 구성 및 담당 업무](#팀-구성-및-담당-업무) · [테스트 결과](#테스트-결과) · [EKS 배포](#eks-배포-도전-과제) · [비용 절감](#비용-절감-추가-미션) · [트러블슈팅](#트러블슈팅) · [로컬 실행](#로컬-실행)
+
+<br>
 
 ## 서비스 소개
 
 읽은 책을 내 서재에 꽂고 리뷰와 독서 기록을 남기는 서비스입니다. 리뷰를 바탕으로 AI 표지를 만들 수 있습니다.
 
-### 화면과 기능 자세히 보기
+### 4·5차 미니프로젝트
 
 | 문서 | 볼 수 있는 내용 |
 | --- | --- |
 | **[프론트엔드 README](frontend/README.md)** | [실행 화면](frontend/README.md#실행화면) · [주요 기능](frontend/README.md#주요-기능) · [화면 흐름](frontend/README.md#화면-흐름) |
 | **[백엔드 README](backend/README.md)** | [API 명세](backend/README.md#api-명세) · [설계와 구현](backend/README.md#미션별-설계와-구현) · [5차 트러블슈팅](backend/README.md#트러블슈팅) · [ERD](backend/ERD.md) |
 
-두 문서는 5차 기준입니다. 6차에서 바뀐 배포 구조는 아래 [아키텍처](#아키텍처)에 있습니다.
+4·5차에서 개발한 화면과 API를 정리한 문서입니다. 6차에서는 이 서비스를 AWS에 배포했습니다.
+
+<br>
 
 ## 아키텍처
 
 ![GitHub에서 CodePipeline을 거쳐 EC2에 배포되고, 사용자는 ALB를 통해 접속하는 구조](docs/architecture_preview.png)
 
-원본: [`docs/architecture.drawio`](docs/architecture.drawio) · 비교용으로 만든 [EKS 배포](#eks-배포-도전-과제)는 그림에 없습니다.
+원본: [`docs/architecture.drawio`](docs/architecture.drawio) · EKS 구조는 [EKS 배포](#eks-배포-도전-과제)에 따로 있습니다.
 
 | 구분 | 사용 기술 |
 | --- | --- |
@@ -33,6 +37,8 @@ KT AIVLE School AI 트랙 · 14조 꿈꾸던어른이되었조
 | CI/CD | CodePipeline, CodeBuild, CodeDeploy |
 | 운영 | EC2, nginx, ALB, Auto Scaling, Parameter Store, CloudWatch, SNS(승인 요청, CPU 경보 메일) |
 | 도전 과제 | Docker, ECR, EKS |
+
+<br>
 
 ## 배포 흐름
 
@@ -58,21 +64,26 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 | ApplicationStart | [`start.sh`](scripts/start.sh) | Spring Boot 실행 |
 | ValidateService | [`validate.sh`](scripts/validate.sh) | `/actuator/health`가 정상 응답할 때까지 확인 |
 
-**설계할 때 정한 것**
+**설계 포인트**
 
-- nginx가 React 화면을 제공하고 `/api` 요청만 Spring Boot로 넘깁니다. 화면과 API의 주소가 같아 서버 주소가 바뀌어도 프론트를 다시 고칠 필요가 없습니다.
-- DB 비밀번호와 API 키는 저장소에 두지 않고 Parameter Store에 암호화해 보관합니다.
-- RDS는 EC2와 EKS 보안 그룹에서 오는 접속만 허용합니다.
+- **같은 주소 사용:** nginx가 화면과 API를 한 주소로 제공해, 서버 주소가 바뀌어도 프론트를 수정할 필요 없음
+- **비밀 값 분리:** DB 비밀번호와 API 키는 Parameter Store에 암호화해 보관
+- **DB 접근 제한:** RDS는 EC2와 EKS에서 오는 접속만 허용
 
-## 역할과 한 일
+<br>
 
-| 이름 | 역할 | 한 일 |
-| --- | --- | --- |
-| 장표권 | 조장, 타임키퍼, DB, 추가 미션 | RDS 생성과 VPC 이전, S3 이미지 버킷 권한 설정, AWS 비용 산정과 절감안 비교 |
-| 전소연 | 발표, 배포 환경(A) | EC2 배포 환경과 배포 스크립트 구성 |
-| 박선현 | PPT 제작, 파이프라인(B) | CodeBuild·CodeDeploy 파이프라인 구성, Parameter Store 연동, AI 표지 생성의 백엔드 이전과 S3 저장, Auto Scaling 그룹 배포 연결 |
-| 권수현 | 서기, 앱(C), 배포 환경(A) | 저장소 통합, VPC·EC2 환경과 배포 스크립트 구성, ALB·Auto Scaling 그룹 생성, 수동 승인 단계 추가, EKS 배포, README 작성 |
-| 김성우 | 검토, 검증·운영(D) | 헬스체크 API 추가, 배포 환경 기능 점검, 부하 테스트, CloudWatch 알람·대시보드 구성 |
+## 팀 구성 및 담당 업무
+
+<table>
+<tr><th nowrap>이름</th><th nowrap>역할</th><th>담당 업무</th></tr>
+<tr><td nowrap>장표권</td><td nowrap>조장 · 타임키퍼<br>DB, 추가 미션</td><td>RDS 생성과 VPC 이전, S3 이미지 버킷 권한 설정<br>AWS 비용 산정과 절감안 비교</td></tr>
+<tr><td nowrap>전소연</td><td nowrap>발표<br>배포 환경(A)</td><td>EC2 배포 환경과 배포 스크립트 구성</td></tr>
+<tr><td nowrap>박선현</td><td nowrap>PPT 제작<br>파이프라인(B)</td><td>CodeBuild·CodeDeploy 파이프라인 구성, Parameter Store 연동<br>AI 표지 생성의 백엔드 이전과 S3 저장, Auto Scaling 그룹 배포 연결</td></tr>
+<tr><td nowrap>권수현</td><td nowrap>서기<br>앱(C), 배포 환경(A)</td><td>GitHub 저장소 구성·관리, README 작성<br>VPC·EC2 환경과 배포 스크립트, ALB·Auto Scaling 그룹, 수동 승인 단계 구성<br>EKS 배포와 EC2 비교</td></tr>
+<tr><td nowrap>김성우</td><td nowrap>검토<br>검증·운영(D)</td><td>헬스체크 API 추가, 배포 환경 기능 점검<br>부하 테스트, CloudWatch 알람·대시보드 구성</td></tr>
+</table>
+
+<br>
 
 ## 테스트 결과
 
@@ -132,11 +143,26 @@ CPU 경보로 원하는 서버 수가 2대에서 4대로 바뀐 기록
 | 배포 실패 | 이전 버전으로 자동 롤백 | 실행 전 |
 | 서버 1대 종료 | Auto Scaling이 새 서버를 만들어 2대 유지 | 실행 전 |
 
+<br>
+
 ## EKS 배포 (도전 과제)
 
 같은 앱을 컨테이너로도 배포해 EC2 방식과 비교했습니다. 실제 서비스는 EC2이고 EKS는 비교용이며, RDS와 S3는 함께 사용합니다. ([PR #16](https://github.com/1eodran/miniproject6/pull/16))
 
-`feat/eks`에 커밋 → CodeBuild에서 이미지 빌드 → ECR에 저장 → EKS에 배포
+```mermaid
+flowchart LR
+    subgraph CICD["배포 (feat/eks에 커밋하면 자동 실행)"]
+        direction LR
+        G[GitHub] --> B[CodeBuild<br>이미지 빌드] --> E[ECR<br>이미지 저장]
+    end
+    subgraph RUN["서비스 운영"]
+        direction LR
+        U([사용자]) --> N[NLB] --> P["EKS Pod 2개<br>nginx + Spring Boot"]
+        P --> R[(RDS)]
+        P --> S[(S3)]
+    end
+    E -->|배포| P
+```
 
 ![Source, Build, Deploy가 모두 성공한 EKS 파이프라인](docs/images/eks-pipeline.png)
 
@@ -160,6 +186,8 @@ CPU 경보로 원하는 서버 수가 2대에서 4대로 바뀐 기록
 
 설정 파일: [`buildspec-eks.yml`](buildspec-eks.yml) · [`k8s/deploy.yaml`](k8s/deploy.yaml) · [`backend/Dockerfile`](backend/Dockerfile) · [`frontend/Dockerfile`](frontend/Dockerfile)
 
+<br>
+
 ## 비용 절감 (추가 미션)
 
 RDS를 Multi-AZ에서 Single-AZ로 바꾸면 한 달 예상 비용이 **30.7%** 줄어듭니다.
@@ -173,6 +201,8 @@ RDS를 Multi-AZ에서 Single-AZ로 바꾸면 한 달 예상 비용이 **30.7%** 
 - AWS 요금 계산기로 구한 예상 금액이며 실제 청구액이 아닙니다. (서울 리전, 온디맨드, 한 달 내내 가동, 세금 제외)
 - EC2 1대, RDS, S3만 계산했습니다. ALB, Auto Scaling으로 늘어난 서버, EKS 비용은 포함하지 않았습니다.
 - Single-AZ는 DB가 있는 가용 영역에 장애가 나면 자동으로 전환할 예비 DB가 없습니다.
+
+<br>
 
 ## 트러블슈팅
 
@@ -206,9 +236,13 @@ RDS를 Multi-AZ에서 Single-AZ로 바꾸면 한 달 예상 비용이 **30.7%** 
 - **원인:** EC2는 IAM 역할로 S3 권한을 받지만, EKS의 Pod에는 S3 권한이 없었습니다.
 - **해결:** Pod Identity로 S3 권한을 연결했습니다.
 
+<br>
+
 ## 로컬 실행
 
-Java 17, Node.js 22, PostgreSQL이 필요합니다.
+AWS 없이 내 PC에서 개발용으로 실행하는 방법입니다. EC2와 EKS에는 파이프라인이 배포하므로 이 과정이 필요 없습니다.
+
+준비물: Java 17, Node.js 22, PostgreSQL
 
 **1. `backend/.env` 만들기**
 
@@ -221,7 +255,7 @@ OPEN_API_KEY=<OpenAI API 키, AI 표지를 만들 때만 필요>
 S3_BUCKET=<S3 버킷 이름, 표지를 저장할 때만 필요>
 ```
 
-로컬에서 표지를 S3에 저장하려면 해당 버킷에 접근할 수 있는 AWS 자격 증명도 필요합니다. EC2에서는 IAM 역할을 사용합니다.
+로컬에서 표지를 S3에 저장하려면 해당 버킷에 접근할 수 있는 AWS 자격 증명도 필요합니다.
 
 **2. 백엔드 실행** (Windows는 `.\gradlew.bat bootRun`)
 
@@ -239,6 +273,8 @@ npm run dev
 ```
 
 브라우저에서 `http://localhost:5173`을 엽니다.
+
+<br>
 
 ## 폴더 구조
 
