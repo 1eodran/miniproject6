@@ -6,8 +6,6 @@ KT AIVLE School AI 트랙 · 14조 꿈꾸던어른이되었조
 
 [아키텍처](#아키텍처) · [배포 흐름](#배포-흐름) · [팀 구성 및 담당 업무](#팀-구성-및-담당-업무) · [테스트 결과](#테스트-결과) · [EKS 배포](#eks-배포-도전-과제) · [비용 절감](#비용-절감-추가-미션) · [트러블슈팅](#트러블슈팅) · [로컬 실행](#로컬-실행)
 
-<br>
-
 ## 서비스 소개
 
 읽은 책을 내 서재에 꽂고 리뷰와 독서 기록을 남기는 서비스입니다. 리뷰를 바탕으로 AI 표지를 만들 수 있습니다.
@@ -20,8 +18,6 @@ KT AIVLE School AI 트랙 · 14조 꿈꾸던어른이되었조
 | **[백엔드 README](backend/README.md)** | [API 명세](backend/README.md#api-명세) · [설계와 구현](backend/README.md#미션별-설계와-구현) · [5차 트러블슈팅](backend/README.md#트러블슈팅) · [ERD](backend/ERD.md) |
 
 4·5차에서 개발한 화면과 API를 정리한 문서입니다. 6차에서는 이 서비스를 AWS에 배포했습니다.
-
-<br>
 
 ## 아키텍처
 
@@ -37,8 +33,6 @@ KT AIVLE School AI 트랙 · 14조 꿈꾸던어른이되었조
 | CI/CD | CodePipeline, CodeBuild, CodeDeploy |
 | 운영 | EC2, nginx, ALB, Auto Scaling, Parameter Store, CloudWatch, SNS(승인 요청, CPU 경보 메일) |
 | 도전 과제 | Docker, ECR, EKS |
-
-<br>
 
 ## 배포 흐름
 
@@ -70,8 +64,6 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 - **비밀 값 분리:** DB 비밀번호와 API 키는 Parameter Store에 암호화해 보관
 - **DB 접근 제한:** RDS는 EC2와 EKS에서 오는 접속만 허용
 
-<br>
-
 ## 팀 구성 및 담당 업무
 
 <table>
@@ -82,8 +74,6 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 <tr><td nowrap>권수현</td><td nowrap>서기<br>앱(C), 배포 환경(A)</td><td>GitHub 저장소 구성·관리, README 작성<br>VPC·EC2 환경과 배포 스크립트, ALB·Auto Scaling 그룹, 수동 승인 단계 구성<br>EKS 배포와 EC2 비교</td></tr>
 <tr><td nowrap>김성우</td><td nowrap>검토<br>검증·운영(D)</td><td>헬스체크 API 추가, 배포 환경 기능 점검<br>부하 테스트, CloudWatch 알람·대시보드 구성</td></tr>
 </table>
-
-<br>
 
 ## 테스트 결과
 
@@ -143,8 +133,6 @@ CPU 경보로 원하는 서버 수가 2대에서 4대로 바뀐 기록
 | 배포 실패 | 이전 버전으로 자동 롤백 | 실행 전 |
 | 서버 1대 종료 | Auto Scaling이 새 서버를 만들어 2대 유지 | 실행 전 |
 
-<br>
-
 ## EKS 배포 (도전 과제)
 
 같은 앱을 컨테이너로도 배포해 EC2 방식과 비교했습니다. 실제 서비스는 EC2이고 EKS는 비교용이며, RDS와 S3는 함께 사용합니다. ([PR #16](https://github.com/1eodran/miniproject6/pull/16))
@@ -186,8 +174,6 @@ flowchart LR
 
 설정 파일: [`buildspec-eks.yml`](buildspec-eks.yml) · [`k8s/deploy.yaml`](k8s/deploy.yaml) · [`backend/Dockerfile`](backend/Dockerfile) · [`frontend/Dockerfile`](frontend/Dockerfile)
 
-<br>
-
 ## 비용 절감 (추가 미션)
 
 RDS를 Multi-AZ에서 Single-AZ로 바꾸면 한 달 예상 비용이 **30.7%** 줄어듭니다.
@@ -201,8 +187,6 @@ RDS를 Multi-AZ에서 Single-AZ로 바꾸면 한 달 예상 비용이 **30.7%** 
 - AWS 요금 계산기로 구한 예상 금액이며 실제 청구액이 아닙니다. (서울 리전, 온디맨드, 한 달 내내 가동, 세금 제외)
 - EC2 1대, RDS, S3만 계산했습니다. ALB, Auto Scaling으로 늘어난 서버, EKS 비용은 포함하지 않았습니다.
 - Single-AZ는 DB가 있는 가용 영역에 장애가 나면 자동으로 전환할 예비 DB가 없습니다.
-
-<br>
 
 ## 트러블슈팅
 
@@ -235,8 +219,6 @@ RDS를 Multi-AZ에서 Single-AZ로 바꾸면 한 달 예상 비용이 **30.7%** 
 
 - **원인:** EC2는 IAM 역할로 S3 권한을 받지만, EKS의 Pod에는 S3 권한이 없었습니다.
 - **해결:** Pod Identity로 S3 권한을 연결했습니다.
-
-<br>
 
 ## 로컬 실행
 
@@ -273,8 +255,6 @@ npm run dev
 ```
 
 브라우저에서 `http://localhost:5173`을 엽니다.
-
-<br>
 
 ## 폴더 구조
 
