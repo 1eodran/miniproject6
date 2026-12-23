@@ -30,8 +30,8 @@ KT AIVLE School AI 트랙 · 14조 꿈꾸던어른이되었조
 | 프론트엔드 | React 19, Vite 8, MUI |
 | 백엔드 | Java 17, Spring Boot 4.2, Spring Security, JPA, Flyway |
 | 데이터 | RDS PostgreSQL, S3(AI 표지 이미지) |
-| CI/CD | CodePipeline, CodeBuild, CodeDeploy, SNS(승인 요청) |
-| 운영 | EC2, nginx, ALB, Auto Scaling, Parameter Store, CloudWatch |
+| CI/CD | CodePipeline, CodeBuild, CodeDeploy |
+| 운영 | EC2, nginx, ALB, Auto Scaling, Parameter Store, CloudWatch, SNS(승인 요청, CPU 경보 메일) |
 | 도전 과제 | Docker, ECR, EKS |
 
 ## 배포 흐름
@@ -72,7 +72,7 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 | 전소연 | 발표, 배포 환경(A) | EC2 배포 환경과 배포 스크립트 구성 |
 | 박선현 | PPT 제작, 파이프라인(B) | CodeBuild·CodeDeploy 파이프라인 구성, Parameter Store 연동, AI 표지 생성의 백엔드 이전과 S3 저장, Auto Scaling 그룹 배포 연결 |
 | 권수현 | 서기, 앱(C), 배포 환경(A) | 저장소 통합, VPC·EC2 환경과 배포 스크립트 구성, ALB·Auto Scaling 그룹 생성, 수동 승인 단계 추가, EKS 배포, README 작성 |
-| 김성우 | 검토, 검증·운영(D) | 헬스체크 API 추가, 배포 환경 기능 점검, 부하 테스트, CloudWatch 대시보드·로그 확인 |
+| 김성우 | 검토, 검증·운영(D) | 헬스체크 API 추가, 배포 환경 기능 점검, 부하 테스트, CloudWatch 알람·대시보드 구성 |
 
 ## 테스트 결과
 
@@ -95,9 +95,15 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 
 | 확인한 상황 | 기대 결과 | 결과 |
 | --- | --- | --- |
+| CPU 부하 발생 | 담당자에게 경보 메일 발송 | 통과 |
 | CPU 부하 발생 | 서버가 2대에서 최대 4대까지 늘어남 | 통과 (13:23 확장 시작, 13:32 2대 추가 완료) |
 | CPU 부하 종료 | 서버가 다시 2대로 줄어듦 | 통과 |
 | 새 버전 배포 | 배포 중인 서버만 ALB에서 빼고 교체 | 통과 (배포 중 응답 횟수를 잰 기록은 없음) |
+
+| 설정 | 조건 | 동작 |
+| --- | --- | --- |
+| 알림 | 평균 CPU 70% 초과가 2분 연속 | SNS로 경보 메일 발송 |
+| 확장 | 평균 CPU 50% 초과가 3분 연속 | 서버 추가 (최소 2대, 최대 4대) |
 
 **부하 테스트 중 CloudWatch 대시보드:** CPU 사용률이 100%까지 오르자 정상 서버가 2대에서 4대로 늘었습니다.
 
