@@ -72,7 +72,7 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 <tr><td nowrap>전소연</td><td nowrap>발표<br>배포 환경(A)</td><td>EC2 배포 환경과 배포 스크립트 구성</td></tr>
 <tr><td nowrap>박선현</td><td nowrap>PPT 제작<br>파이프라인(B)</td><td>CodeBuild·CodeDeploy 파이프라인 구성, Parameter Store 연동<br>AI 표지 생성의 백엔드 이전과 S3 저장, Auto Scaling 그룹 배포 연결</td></tr>
 <tr><td nowrap>권수현</td><td nowrap>서기<br>앱(C), 배포 환경(A)</td><td>GitHub 저장소 구성·관리, README 작성<br>VPC·EC2 환경과 배포 스크립트, ALB·Auto Scaling 그룹, 수동 승인 단계 구성<br>EKS 배포와 EC2 비교</td></tr>
-<tr><td nowrap>김성우</td><td nowrap>검토<br>검증·운영(D)</td><td>헬스체크 API 추가, 배포 환경 기능 점검<br>부하 테스트, CloudWatch 알람·대시보드 구성</td></tr>
+<tr><td nowrap>김성우</td><td nowrap>검토<br>검증·운영(D)</td><td>헬스체크 API 추가, 배포 환경 기능 점검<br>부하 테스트, CloudWatch 알람·대시보드 구성<br>배포 실패·서버 종료 장애 재현과 복구 확인</td></tr>
 </table>
 
 ## 테스트 결과
@@ -120,13 +120,26 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 
 ### 장애 상황 재현 (2026.12.23)
 
-<!-- TODO: 실습이 끝나면 결과와 캡처를 채우고 이 줄을 지우기 -->
-
-| 재현할 상황 | 기대 결과 | 결과 |
+| 재현한 상황 | 기대 결과 | 결과 |
 | --- | --- | --- |
-| 빌드 실패 | Build에서 멈추고 배포되지 않음 | 실행 전 |
-| 배포 실패 | 이전 버전으로 자동 롤백 | 실행 전 |
-| 서버 1대 종료 | Auto Scaling이 새 서버를 만들어 2대 유지 | 실행 전 |
+| 실행되지 않는 버전 배포 | 이전 버전으로 자동 롤백 | 통과 (11:22 배포 실패, 11:26 롤백 완료) |
+| 서버 2대 중 1대 강제 종료 | Auto Scaling이 새 서버를 만들어 2대 유지 | 통과 (11:43:57 종료 감지, 1초 뒤 새 서버 생성 시작) |
+
+**배포 실패:** `start.sh`가 없는 파일(`wrong.jar`)을 실행하도록 바꿔 배포하자, 앱이 켜지지 않아 ValidateService 단계에서 실패했습니다.
+
+![Unable to access jarfile wrong.jar 오류로 ValidateService가 실패한 배포 로그](docs/images/deploy-fail-log.png)
+
+**자동 롤백:** 실패하고 약 4분 뒤 CodeDeploy가 이전 버전으로 복구했습니다. 코드도 원래대로 되돌렸습니다. ([PR #24](https://github.com/1eodran/miniproject6/pull/24))
+
+![배포 실패 뒤 CodeDeploy 롤백이 성공한 배포 내역](docs/images/deploy-rollback.png)
+
+**서버 종료 감지:** Auto Scaling이 종료된 서버를 서비스에서 빼고 새 서버를 만들기 시작했습니다.
+
+![종료된 서버를 제외하고 새 서버를 만드는 Auto Scaling 작업 기록](docs/images/auto-healing-history.png)
+
+**복구 후:** 새 서버(`i-06b62c71489dc63ee`)를 포함해 2대가 모두 정상 상태입니다.
+
+![새 서버를 포함해 2대가 모두 Healthy인 대상 그룹](docs/images/auto-healing-healthy.png)
 
 ## EKS 배포 (도전 과제)
 
