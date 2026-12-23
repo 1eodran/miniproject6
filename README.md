@@ -145,20 +145,9 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 
 같은 앱을 컨테이너로도 배포해 EC2 방식과 비교했습니다. 실제 서비스는 EC2이고 EKS는 비교용이며, RDS와 S3는 함께 사용합니다. ([PR #16](https://github.com/1eodran/miniproject6/pull/16))
 
-```mermaid
-flowchart LR
-    subgraph CICD["배포 (feat/eks에 커밋하면 자동 실행)"]
-        direction LR
-        G[GitHub] --> B[CodeBuild<br>이미지 빌드] --> E[ECR<br>이미지 저장]
-    end
-    subgraph RUN["서비스 운영"]
-        direction LR
-        U([사용자]) --> N[NLB] --> P["EKS Pod 2개<br>nginx + Spring Boot"]
-        P --> R[(RDS)]
-        P --> S[(S3)]
-    end
-    E -->|배포| P
-```
+![feat/eks에 커밋하면 이미지를 ECR에 저장하고 EKS의 Pod 2개로 배포하며, 사용자는 NLB를 통해 접속하는 구조](docs/architecture-eks_preview.png)
+
+원본: [`docs/architecture-eks.drawio`](docs/architecture-eks.drawio)
 
 ![Source, Build, Deploy가 모두 성공한 EKS 파이프라인](docs/images/eks-pipeline.png)
 
