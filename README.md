@@ -2,9 +2,9 @@
 
 KT AIVLE School AI 트랙 · 14조 꿈꾸던어른이되었조
 
-5차에서 만든 독서 기록 서비스 **RE: VIEW**를 AWS에 자동으로 배포하고 운영하는 프로젝트입니다. `main` 브랜치에 코드가 병합되면 테스트, 빌드, 배포가 이어서 실행됩니다.
+5차에서 만든 독서 기록 서비스 **RE: VIEW**를 AWS에 자동으로 배포하고 운영하는 프로젝트입니다. `main` 브랜치에 코드가 병합되면 테스트와 빌드가 자동으로 실행되고, 담당자가 승인하면 배포됩니다.
 
-[아키텍처](#아키텍처) · [배포 흐름](#배포-흐름) · [역할과 한 일](#역할과-한-일) · [테스트 결과](#테스트-결과) · [트러블슈팅](#트러블슈팅) · [로컬 실행](#로컬-실행)
+[아키텍처](#아키텍처) · [배포 흐름](#배포-흐름) · [역할과 한 일](#역할과-한-일) · [테스트 결과](#테스트-결과) · [EKS 배포](#eks-배포-도전-과제) · [비용 절감](#비용-절감-추가-미션) · [트러블슈팅](#트러블슈팅) · [로컬 실행](#로컬-실행)
 
 ## 서비스 소개
 
@@ -23,15 +23,16 @@ KT AIVLE School AI 트랙 · 14조 꿈꾸던어른이되었조
 
 ![GitHub에서 CodePipeline을 거쳐 EC2에 배포되고, 사용자는 ALB를 통해 접속하는 구조](docs/architecture_preview.png)
 
-원본: [`docs/architecture.drawio`](docs/architecture.drawio)
+원본: [`docs/architecture.drawio`](docs/architecture.drawio) · 비교용으로 만든 [EKS 배포](#eks-배포-도전-과제)는 그림에 없습니다.
 
 | 구분 | 사용 기술 |
 | --- | --- |
 | 프론트엔드 | React 19, Vite 8, MUI |
 | 백엔드 | Java 17, Spring Boot 4.2, Spring Security, JPA, Flyway |
 | 데이터 | RDS PostgreSQL, S3(AI 표지 이미지) |
-| CI/CD | CodePipeline, CodeBuild, CodeDeploy |
-| 운영 | EC2, nginx, ALB, Auto Scaling, Parameter Store, SNS |
+| CI/CD | CodePipeline, CodeBuild, CodeDeploy, SNS(승인 요청) |
+| 운영 | EC2, nginx, ALB, Auto Scaling, Parameter Store, CloudWatch |
+| 도전 과제 | Docker, ECR, EKS |
 
 ## 배포 흐름
 
@@ -39,7 +40,14 @@ KT AIVLE School AI 트랙 · 14조 꿈꾸던어른이되었조
 | --- | --- | --- |
 | 1. Source | `main`에 병합되면 파이프라인이 자동으로 시작 | - |
 | 2. Build | 프론트 lint, 백엔드 테스트, 양쪽 빌드. 하나라도 실패하면 중단 | [`buildspec.yml`](buildspec.yml) |
-| 3. Deploy | EC2에 새 버전을 설치하고 헬스체크. 실패하면 이전 버전으로 자동 롤백 | [`appspec.yml`](appspec.yml) |
+| 3. Approval | 담당자에게 이메일로 승인 요청. 승인해야 다음 단계로 진행 | - |
+| 4. Deploy | EC2에 새 버전을 설치하고 헬스체크. 실패하면 이전 버전으로 자동 롤백 | [`appspec.yml`](appspec.yml) |
+
+![Source, Build, Approval, Deploy 네 단계가 모두 성공한 파이프라인](docs/images/pipeline-success.png)
+
+승인을 거절하면 파이프라인이 Approval에서 멈추고, 운영 중인 버전은 그대로 유지됩니다.
+
+![Approval이 거절되어 멈추고 Deploy에는 이전 배포 기록이 남아 있는 파이프라인](docs/images/pipeline-rejected.png)
 
 CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 
@@ -54,17 +62,17 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 
 - nginx가 React 화면을 제공하고 `/api` 요청만 Spring Boot로 넘깁니다. 화면과 API의 주소가 같아 서버 주소가 바뀌어도 프론트를 다시 고칠 필요가 없습니다.
 - DB 비밀번호와 API 키는 저장소에 두지 않고 Parameter Store에 암호화해 보관합니다.
-- RDS는 EC2 보안 그룹에서 오는 접속만 허용합니다.
+- RDS는 EC2와 EKS 보안 그룹에서 오는 접속만 허용합니다.
 
 ## 역할과 한 일
 
 | 이름 | 역할 | 한 일 |
 | --- | --- | --- |
-| 장표권 | 조장, 타임키퍼, DB, 추가 미션 | |
-| 전소연 | 발표, 배포 환경(A) | |
-| 박선현 | PPT 제작, 파이프라인(B) | |
-| 권수현 | 서기, 앱(C), 배포 환경(A) | |
-| 김성우 | 검토, 검증·운영(D) | |
+| 장표권 | 조장, 타임키퍼, DB, 추가 미션 | RDS 생성과 VPC 이전, S3 이미지 버킷 권한 설정, AWS 비용 산정과 절감안 비교 |
+| 전소연 | 발표, 배포 환경(A) | EC2 배포 환경과 배포 스크립트 구성 |
+| 박선현 | PPT 제작, 파이프라인(B) | CodeBuild·CodeDeploy 파이프라인 구성, Parameter Store 연동, AI 표지 생성의 백엔드 이전과 S3 저장, Auto Scaling 그룹 배포 연결 |
+| 권수현 | 서기, 앱(C), 배포 환경(A) | 저장소 통합, VPC·EC2 환경과 배포 스크립트 구성, ALB·Auto Scaling 그룹 생성, 수동 승인 단계 추가, EKS 배포, README 작성 |
+| 김성우 | 검토, 검증·운영(D) | 헬스체크 API 추가, 배포 환경 기능 점검, 부하 테스트, CloudWatch 대시보드·로그 확인 |
 
 ## 테스트 결과
 
@@ -85,13 +93,80 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 
 ### 확장성과 무중단 배포 (2026.12.22)
 
-<!-- TODO: 테스트가 끝나면 결과를 채우고 이 줄을 지우기 -->
-
 | 확인한 상황 | 기대 결과 | 결과 |
 | --- | --- | --- |
-| CPU 부하 발생 | 서버가 2대에서 최대 4대까지 늘어남 | 확인 중 |
-| CPU 부하 종료 | 서버가 다시 2대로 줄어듦 | 확인 중 |
-| 새 버전 배포 중 계속 접속 | 끊김 없이 `200` 응답 | 확인 중 |
+| CPU 부하 발생 | 서버가 2대에서 최대 4대까지 늘어남 | 통과 (13:23 확장 시작, 13:32 2대 추가 완료) |
+| CPU 부하 종료 | 서버가 다시 2대로 줄어듦 | 통과 |
+| 새 버전 배포 | 배포 중인 서버만 ALB에서 빼고 교체 | 통과 (배포 중 응답 횟수를 잰 기록은 없음) |
+
+**부하 테스트 중 CloudWatch 대시보드:** CPU 사용률이 100%까지 오르자 정상 서버가 2대에서 4대로 늘었습니다.
+
+![CPU 사용률, 정상 서버 수, 요청 수, 서버 대수 그래프](docs/images/load-test-dashboard.png)
+
+<details>
+<summary>Auto Scaling 작업 기록과 대상 그룹 화면 보기</summary>
+
+CPU 경보로 원하는 서버 수가 2대에서 4대로 바뀐 기록
+
+![Auto Scaling 그룹 작업 기록](docs/images/scale-out-history.png)
+
+부하가 끝난 뒤 서버 2대가 정상(Healthy)인 화면
+
+![대상 그룹의 서버 2대가 Healthy인 화면](docs/images/target-group-healthy.png)
+
+</details>
+
+### 장애 상황 재현 (2026.12.23)
+
+<!-- TODO: 실습이 끝나면 결과와 캡처를 채우고 이 줄을 지우기 -->
+
+| 재현할 상황 | 기대 결과 | 결과 |
+| --- | --- | --- |
+| 빌드 실패 | Build에서 멈추고 배포되지 않음 | 실행 전 |
+| 배포 실패 | 이전 버전으로 자동 롤백 | 실행 전 |
+| 서버 1대 종료 | Auto Scaling이 새 서버를 만들어 2대 유지 | 실행 전 |
+
+## EKS 배포 (도전 과제)
+
+같은 앱을 컨테이너로도 배포해 EC2 방식과 비교했습니다. 실제 서비스는 EC2이고 EKS는 비교용이며, RDS와 S3는 함께 사용합니다. ([PR #16](https://github.com/1eodran/miniproject6/pull/16))
+
+`feat/eks`에 커밋 → CodeBuild에서 이미지 빌드 → ECR에 저장 → EKS에 배포
+
+![Source, Build, Deploy가 모두 성공한 EKS 파이프라인](docs/images/eks-pipeline.png)
+
+로그인 문구를 바꿔 커밋하자 약 6분 뒤 EKS 주소의 화면에 반영됐습니다.
+
+<img src="docs/images/eks-login.png" width="600" alt="로그인 화면에 'EKS 자동 배포 테스트' 문구가 반영된 모습">
+
+| 구분 | EC2 | EKS |
+| --- | --- | --- |
+| 배포하는 것 | jar, 화면 파일 | 컨테이너 이미지 |
+| 새 버전 교체 | CodeDeploy | 쿠버네티스 Deployment |
+| 개수 유지 | Auto Scaling (서버 2~4대) | replicas (Pod 2개) |
+| 접속 주소 | ALB | NLB |
+| 수동 승인 | 있음 | 없음 |
+| API 응답 시간 (30회 중앙값) | 41ms | 41ms |
+| 비용 | 서버, ALB | 서버, NLB, 클러스터 요금 |
+
+응답 시간은 한 사람이 순서대로 접속해 잰 값입니다. EKS는 배포 중 132회 접속에서 1회 응답이 없어 완전한 무중단은 아니었습니다.
+
+**결론:** 응답 속도에 차이가 거의 없어, 이 서비스 규모에는 구성이 단순하고 클러스터 요금이 없는 EC2가 적합하다고 판단했습니다.
+
+설정 파일: [`buildspec-eks.yml`](buildspec-eks.yml) · [`k8s/deploy.yaml`](k8s/deploy.yaml) · [`backend/Dockerfile`](backend/Dockerfile) · [`frontend/Dockerfile`](frontend/Dockerfile)
+
+## 비용 절감 (추가 미션)
+
+RDS를 Multi-AZ에서 Single-AZ로 바꾸면 한 달 예상 비용이 **30.7%** 줄어듭니다.
+
+| 구분 | RDS | 전체 (월) |
+| --- | --- | --- |
+| 기존안 (Multi-AZ) | 61.00 USD | 71.35 USD |
+| 절충안 (Single-AZ) | 39.12 USD | 49.47 USD |
+| 절감액 | 21.88 USD | 21.88 USD |
+
+- AWS 요금 계산기로 구한 예상 금액이며 실제 청구액이 아닙니다. (서울 리전, 온디맨드, 한 달 내내 가동, 세금 제외)
+- EC2 1대, RDS, S3만 계산했습니다. ALB, Auto Scaling으로 늘어난 서버, EKS 비용은 포함하지 않았습니다.
+- Single-AZ는 DB가 있는 가용 영역에 장애가 나면 자동으로 전환할 예비 DB가 없습니다.
 
 ## 트러블슈팅
 
@@ -114,6 +189,16 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 
 - **원인:** 코드에서 삭제한 변수를 다른 곳에서 계속 쓰고 있었지만, 빌드는 없는 변수를 검사하지 않았습니다.
 - **해결:** 변수를 복구하고 CodeBuild에 lint 검사를 추가해, 같은 실수가 있으면 배포 전에 멈추게 했습니다. ([d9974a7](https://github.com/1eodran/miniproject6/commit/d9974a7))
+
+### 5. 승인했는데 배포가 실패했다
+
+- **원인:** 부하 테스트가 끝나 서버를 줄이는 과정에서 배포 중이던 서버가 종료됐습니다.
+- **해결:** 서버가 2대로 안정된 뒤 다시 배포했고, 부하 테스트와 배포를 동시에 하지 않기로 했습니다.
+
+### 6. EKS에서 AI 표지가 저장되지 않았다
+
+- **원인:** EC2는 IAM 역할로 S3 권한을 받지만, EKS의 Pod에는 S3 권한이 없었습니다.
+- **해결:** Pod Identity로 S3 권한을 연결했습니다.
 
 ## 로컬 실행
 
@@ -155,7 +240,9 @@ npm run dev
 ├── backend/        Spring Boot API
 ├── frontend/       React 화면
 ├── scripts/        CodeDeploy 배포 스크립트
-├── docs/           아키텍처 다이어그램
+├── k8s/            EKS 배포 설정
+├── docs/           아키텍처 다이어그램, 화면 캡처
 ├── appspec.yml     CodeDeploy 설정
-└── buildspec.yml   CodeBuild 설정
+├── buildspec.yml   CodeBuild 설정 (EC2)
+└── buildspec-eks.yml  CodeBuild 설정 (EKS)
 ```
