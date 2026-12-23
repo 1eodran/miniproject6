@@ -25,7 +25,7 @@
         <mxCell id="build_icon" value="" style="sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#C925D1;strokeColor=#ffffff;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.codebuild;" vertex="1" parent="1">
           <mxGeometry x="678" y="70" width="44" height="44" as="geometry"/>
         </mxCell>
-        <mxCell id="approval" value="&lt;b&gt;Approval&lt;/b&gt; (4일차 예정)&lt;br&gt;수동 승인&lt;br&gt;SNS 이메일로 요청" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B3B3B3;fontSize=12;verticalAlign=bottom;spacingBottom=10;dashed=1;strokeColor=#E7157B;" vertex="1" parent="1">
+        <mxCell id="approval" value="&lt;b&gt;Approval&lt;/b&gt;&lt;br&gt;수동 승인&lt;br&gt;SNS 이메일로 요청" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B3B3B3;fontSize=12;verticalAlign=bottom;spacingBottom=10;" vertex="1" parent="1">
           <mxGeometry x="875" y="60" width="200" height="130" as="geometry"/>
         </mxCell>
         <mxCell id="approval_icon" value="" style="sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#E7157B;strokeColor=#ffffff;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;" vertex="1" parent="1">
@@ -91,7 +91,7 @@
         <mxCell id="sns_icon" value="" style="sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#E7157B;strokeColor=#ffffff;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sns;" vertex="1" parent="1">
           <mxGeometry x="1062" y="527" width="46" height="46" as="geometry"/>
         </mxCell>
-        <mxCell id="cw" value="&lt;b&gt;CloudWatch&lt;/b&gt; (진행 중)&lt;br&gt;로그 · 지표 · 알람" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B3B3B3;fontSize=12;align=left;verticalAlign=middle;spacingLeft=68;dashed=1;strokeColor=#E7157B;" vertex="1" parent="1">
+        <mxCell id="cw" value="&lt;b&gt;CloudWatch&lt;/b&gt;&lt;br&gt;로그 · 지표 · 알람" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B3B3B3;fontSize=12;align=left;verticalAlign=middle;spacingLeft=68;" vertex="1" parent="1">
           <mxGeometry x="1050" y="625" width="280" height="70" as="geometry"/>
         </mxCell>
         <mxCell id="cw_icon" value="" style="sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#E7157B;strokeColor=#ffffff;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;" vertex="1" parent="1">
