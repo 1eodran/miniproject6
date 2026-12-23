@@ -110,18 +110,13 @@ CodeDeploy는 EC2에서 아래 스크립트를 순서대로 실행합니다.
 
 ![CPU 사용률, 정상 서버 수, 요청 수, 서버 대수 그래프](docs/images/load-test-dashboard.png)
 
-<details>
-<summary>Auto Scaling 작업 기록과 대상 그룹 화면 보기</summary>
-
-CPU 경보로 원하는 서버 수가 2대에서 4대로 바뀐 기록
+**Auto Scaling 작업 기록:** CPU 경보로 목표 서버 수가 2대에서 4대로 바뀌었습니다.
 
 ![Auto Scaling 그룹 작업 기록](docs/images/scale-out-history.png)
 
-부하가 끝난 뒤 서버 2대가 정상(Healthy)인 화면
+**서버 대수 변화:** 부하가 끝난 뒤 다시 2대로 줄었습니다. 파란 선은 목표 대수, 주황 선은 실제 서비스 중인 대수입니다.
 
-![대상 그룹의 서버 2대가 Healthy인 화면](docs/images/target-group-healthy.png)
-
-</details>
+![서버가 2대에서 4대로 늘었다가 다시 2대로 줄어든 그래프](docs/images/server-count-2-4-2.png)
 
 ### 장애 상황 재현 (2026.12.23)
 
